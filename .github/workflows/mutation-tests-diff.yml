@@ -20,7 +20,7 @@ jobs:
                 dependencies:
                     - "locked"
                 php-version:
-                    - "8.5"
+                    - "8.6"
                 operating-system:
                     - "ubuntu-latest"
 
@@ -31,7 +31,7 @@ jobs:
                   fetch-depth: 0
 
             - name: "Install PHP"
-              uses: "shivammathur/setup-php@2.36.0"
+              uses: "shivammathur/setup-php@2.40.0"
               with:
                   coverage: "pcov"
                   php-version: "${{ matrix.php-version }}"
