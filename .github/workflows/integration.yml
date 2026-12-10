@@ -9,6 +9,10 @@ on:
             - "[0-9]+.[0-9]+.x"
             - "renovate/*"
 
+concurrency:
+    group: ${{ github.workflow_ref }}
+    cancel-in-progress: true
+
 jobs:
     postgres:
         name: "Postgres"
@@ -90,7 +94,7 @@ jobs:
           mongodb-version:
             - "6.0"
             - "7.0"
-            - "8.0"
+            - "9.0"
 
       env:
         MONGODB_URI: 'mongodb://localhost:27017'

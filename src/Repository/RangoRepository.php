@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Patchlevel\ODM\Repository;
 
-use Patchlevel\Hydrator\HydratorWithContext;
+use Patchlevel\Hydrator\Hydrator;
 use Patchlevel\ODM\Hydrator\DocumentHydrator;
 use Patchlevel\ODM\Metadata\DocumentMetadata;
 use Patchlevel\Rango\Collection;
@@ -12,6 +12,7 @@ use Patchlevel\Rango\Database;
 use Patchlevel\Rango\Exception\QueryException;
 
 use function array_map;
+use function array_values;
 use function count;
 use function in_array;
 use function str_ends_with;
@@ -30,7 +31,7 @@ final readonly class RangoRepository implements Repository
     public function __construct(
         private Database $database,
         private DocumentMetadata $metadata,
-        HydratorWithContext $hydrator,
+        Hydrator $hydrator,
     ) {
         $this->hydrator = new DocumentHydrator($hydrator, $metadata);
         $this->collection = $this->database->getCollection($this->metadata->collection);
@@ -39,6 +40,8 @@ final readonly class RangoRepository implements Repository
     /** @param list<T> ...$objects */
     public function insert(object ...$objects): void
     {
+        $objects = array_values($objects);
+
         try {
             if (count($objects) === 1) {
                 $object = $objects[0];
@@ -77,6 +80,8 @@ final readonly class RangoRepository implements Repository
         if (count($objects) === 0) {
             return;
         }
+
+        $objects = array_values($objects);
 
         if (count($objects) === 1) {
             $update = $this->prepareUpdate($objects[0]);
