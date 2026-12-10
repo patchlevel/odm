@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "e8811275e7f5d5aa0b25fe9c4c04d5d2",
+    "content-hash": "4718fa7826f6ebc0f50e207e9837803e",
     "packages": [
         {
             "name": "patchlevel/hydrator",
@@ -2912,7 +2912,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-04-21T18:22:01+00:00"
+            "time": "2026-04-21T18:22:01+00:00",
+            "published-time": "2026-04-21T18:22:13+00:00"
         },
         {
             "name": "phpstan/phpstan-phpunit",
