@@ -56,6 +56,15 @@ final class DiscriminatorMetadataFactoryTest extends TestCase
         self::assertSame(['_type' => ['$in' => ['image']]], $metadata->discriminatorFilter());
     }
 
+    public function testLeafMetadataOfALaterMapEntry(): void
+    {
+        $factory = new AttributeDocumentMetadataFactory();
+        $metadata = $factory->metadata(Video::class);
+
+        self::assertSame(['video'], $metadata->discriminatorValues);
+        self::assertSame(['_type' => ['$in' => ['video']]], $metadata->discriminatorFilter());
+    }
+
     public function testIndexesComeFromTheRoot(): void
     {
         $factory = new AttributeDocumentMetadataFactory();
@@ -69,7 +78,7 @@ final class DiscriminatorMetadataFactoryTest extends TestCase
         $factory = new AttributeDocumentMetadataFactory($this->fieldResolver());
         $metadata = $factory->metadata(Image::class);
 
-        self::assertSame(['id', 'title', 'width', 'format', 'duration'], array_keys($metadata->fields));
+        self::assertSame(['id', 'title', 'width', 'format', 'duration', 'codec'], array_keys($metadata->fields));
     }
 
     public function testConflictingFieldMappingAcrossSubclasses(): void
@@ -90,6 +99,9 @@ final class DiscriminatorMetadataFactoryTest extends TestCase
         $factory = new AttributeDocumentMetadataFactory($resolver);
 
         $this->expectException(DiscriminatorFieldConflict::class);
+        $this->expectExceptionMessage(
+            'The subclasses of "Patchlevel\ODM\Tests\Unit\Fixtures\Media" map property "format" to different stored fields ("format" and "video_format"). Properties shared across an inheritance hierarchy must use the same field name.',
+        );
 
         $factory->metadata(Media::class);
     }

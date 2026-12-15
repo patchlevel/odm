@@ -23,6 +23,8 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
 
+use function sprintf;
+
 #[CoversClass(AttributeDocumentMetadataFactory::class)]
 #[CoversClass(ClassIsNotAnDocument::class)]
 #[CoversClass(NoIdPropertyFound::class)]
@@ -299,6 +301,10 @@ final class AttributeDocumentMetadataFactoryTest extends TestCase
 
         $factory = new AttributeDocumentMetadataFactory();
         $this->expectException(VersionPropertyIsReadonly::class);
+        $this->expectExceptionMessage(sprintf(
+            'Version property "version" in class %s must not be readonly, because the repository writes the incremented version back onto the document after a successful update.',
+            $class::class,
+        ));
 
         $factory->metadata($class::class);
     }
