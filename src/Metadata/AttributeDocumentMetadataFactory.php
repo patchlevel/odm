@@ -13,6 +13,7 @@ use Patchlevel\ODM\Index;
 use ReflectionClass;
 
 use function array_keys;
+use function array_unique;
 use function array_values;
 use function class_exists;
 use function is_a;
@@ -52,7 +53,7 @@ final class AttributeDocumentMetadataFactory implements DocumentMetadataFactory
 
         $fieldClasses = $discriminatorMap === []
             ? [$className]
-            : [$rootReflection->getName(), ...array_values($discriminatorMap)];
+            : array_values(array_unique([$rootReflection->getName(), ...$discriminatorMap]));
 
         $discriminatorValues = [];
 

@@ -15,6 +15,8 @@ use Patchlevel\ODM\Metadata\FieldMapping;
 use Patchlevel\ODM\Metadata\FieldMappingResolver;
 use Patchlevel\ODM\Metadata\InvalidDiscriminatorMap;
 use Patchlevel\ODM\Tests\Unit\Fixtures\Address;
+use Patchlevel\ODM\Tests\Unit\Fixtures\Animal;
+use Patchlevel\ODM\Tests\Unit\Fixtures\Dog;
 use Patchlevel\ODM\Tests\Unit\Fixtures\Image;
 use Patchlevel\ODM\Tests\Unit\Fixtures\Media;
 use Patchlevel\ODM\Tests\Unit\Fixtures\Video;
@@ -79,6 +81,28 @@ final class DiscriminatorMetadataFactoryTest extends TestCase
         $metadata = $factory->metadata(Image::class);
 
         self::assertSame(['id', 'title', 'width', 'format', 'duration', 'codec'], array_keys($metadata->fields));
+    }
+
+    public function testClassMappedMultipleTimesIsResolvedOnlyOnce(): void
+    {
+        $resolver = new class implements FieldMappingResolver {
+            /** @var list<string> */
+            public array $resolved = [];
+
+            public function resolve(ReflectionProperty $reflectionProperty): FieldMapping
+            {
+                $this->resolved[] = $reflectionProperty->getName();
+
+                return new FieldMapping($reflectionProperty->getName());
+            }
+        };
+
+        $factory = new AttributeDocumentMetadataFactory($resolver);
+        $metadata = $factory->metadata(Animal::class);
+
+        self::assertSame(['animal' => Animal::class, 'dog' => Dog::class, 'puppy' => Dog::class], $metadata->discriminatorMap);
+        self::assertSame(['animal', 'dog', 'puppy'], $metadata->discriminatorValues);
+        self::assertSame(['id', 'breed', 'id'], $resolver->resolved);
     }
 
     public function testConflictingFieldMappingAcrossSubclasses(): void
