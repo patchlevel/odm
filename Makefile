@@ -42,7 +42,7 @@ phpunit-unit: vendor                                             				## run phpu
 
 .PHONY: infection
 infection: vendor                                                               ## run infection
-	php -d memory_limit=312M vendor/bin/infection --threads=3
+	php -d memory_limit=312M vendor/bin/infection --threads=auto
 
 .PHONY: static
 static: phpstan cs                                               				## run static analysers

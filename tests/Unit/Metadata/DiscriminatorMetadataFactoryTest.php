@@ -15,6 +15,8 @@ use Patchlevel\ODM\Metadata\FieldMapping;
 use Patchlevel\ODM\Metadata\FieldMappingResolver;
 use Patchlevel\ODM\Metadata\InvalidDiscriminatorMap;
 use Patchlevel\ODM\Tests\Unit\Fixtures\Address;
+use Patchlevel\ODM\Tests\Unit\Fixtures\Animal;
+use Patchlevel\ODM\Tests\Unit\Fixtures\Dog;
 use Patchlevel\ODM\Tests\Unit\Fixtures\Image;
 use Patchlevel\ODM\Tests\Unit\Fixtures\Media;
 use Patchlevel\ODM\Tests\Unit\Fixtures\Video;
@@ -56,6 +58,15 @@ final class DiscriminatorMetadataFactoryTest extends TestCase
         self::assertSame(['_type' => ['$in' => ['image']]], $metadata->discriminatorFilter());
     }
 
+    public function testLeafMetadataOfALaterMapEntry(): void
+    {
+        $factory = new AttributeDocumentMetadataFactory();
+        $metadata = $factory->metadata(Video::class);
+
+        self::assertSame(['video'], $metadata->discriminatorValues);
+        self::assertSame(['_type' => ['$in' => ['video']]], $metadata->discriminatorFilter());
+    }
+
     public function testIndexesComeFromTheRoot(): void
     {
         $factory = new AttributeDocumentMetadataFactory();
@@ -69,7 +80,29 @@ final class DiscriminatorMetadataFactoryTest extends TestCase
         $factory = new AttributeDocumentMetadataFactory($this->fieldResolver());
         $metadata = $factory->metadata(Image::class);
 
-        self::assertSame(['id', 'title', 'width', 'format', 'duration'], array_keys($metadata->fields));
+        self::assertSame(['id', 'title', 'width', 'format', 'duration', 'codec'], array_keys($metadata->fields));
+    }
+
+    public function testClassMappedMultipleTimesIsResolvedOnlyOnce(): void
+    {
+        $resolver = new class implements FieldMappingResolver {
+            /** @var list<string> */
+            public array $resolved = [];
+
+            public function resolve(ReflectionProperty $reflectionProperty): FieldMapping
+            {
+                $this->resolved[] = $reflectionProperty->getName();
+
+                return new FieldMapping($reflectionProperty->getName());
+            }
+        };
+
+        $factory = new AttributeDocumentMetadataFactory($resolver);
+        $metadata = $factory->metadata(Animal::class);
+
+        self::assertSame(['animal' => Animal::class, 'dog' => Dog::class, 'puppy' => Dog::class], $metadata->discriminatorMap);
+        self::assertSame(['animal', 'dog', 'puppy'], $metadata->discriminatorValues);
+        self::assertSame(['id', 'breed', 'id'], $resolver->resolved);
     }
 
     public function testConflictingFieldMappingAcrossSubclasses(): void
@@ -90,6 +123,9 @@ final class DiscriminatorMetadataFactoryTest extends TestCase
         $factory = new AttributeDocumentMetadataFactory($resolver);
 
         $this->expectException(DiscriminatorFieldConflict::class);
+        $this->expectExceptionMessage(
+            'The subclasses of "Patchlevel\ODM\Tests\Unit\Fixtures\Media" map property "format" to different stored fields ("format" and "video_format"). Properties shared across an inheritance hierarchy must use the same field name.',
+        );
 
         $factory->metadata(Media::class);
     }

@@ -53,7 +53,7 @@ final class AttributeDocumentMetadataFactory implements DocumentMetadataFactory
 
         $fieldClasses = $discriminatorMap === []
             ? [$className]
-            : array_values(array_unique([$rootReflection->getName(), ...array_values($discriminatorMap)]));
+            : array_values(array_unique([$rootReflection->getName(), ...$discriminatorMap]));
 
         $discriminatorValues = [];
 

@@ -53,6 +53,9 @@ final class DocumentHydratorTest extends TestCase
     public function testHydrateWithoutADiscriminatorValueFails(): void
     {
         $this->expectException(UnknownDiscriminatorValue::class);
+        $this->expectExceptionMessage(
+            'The document for "Patchlevel\ODM\Tests\Unit\Fixtures\Media" has no value in its discriminator field "_type".',
+        );
 
         $this->hydrator->hydrate(Media::class, ['_id' => 'm-1', 'title' => 'Picture', 'width' => 800]);
     }
@@ -60,6 +63,9 @@ final class DocumentHydratorTest extends TestCase
     public function testHydrateWithAnUnmappedDiscriminatorValueFails(): void
     {
         $this->expectException(UnknownDiscriminatorValue::class);
+        $this->expectExceptionMessage(
+            'The discriminator field "_type" of "Patchlevel\ODM\Tests\Unit\Fixtures\Media" holds value "audio", which is not part of its discriminator map. Known values: image, video.',
+        );
 
         $this->hydrator->hydrate(Media::class, ['_id' => 'm-1', 'title' => 'Picture', '_type' => 'audio']);
     }
